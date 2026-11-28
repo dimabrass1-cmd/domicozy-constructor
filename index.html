@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор ковриков — domicozy</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --panel: #fffdf8;
+    --ink: #4a3f34;
+    --muted: #8d7f6e;
+    --line: #e3d9c8;
+    --accent: #b85c33;
+    --accent-soft: #f3e2d6;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(74, 63, 52, .08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+
+  .app { max-width: 1240px; margin: 0 auto; padding: 18px 20px 48px; }
+
+  /* ---------- шапка ---------- */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); text-decoration: none; font-size: 15px;
+    padding: 8px 10px; border-radius: 10px;
+  }
+  .back-link:hover { color: var(--ink); background: rgba(0,0,0,.04); }
+  .brand { margin-left: auto; font-weight: 700; letter-spacing: .06em; color: var(--muted); font-size: 15px; }
+
+  .head { text-align: center; margin: 8px 0 22px; }
+  .head h1 {
+    margin: 0 0 8px; font-size: clamp(24px, 4vw, 38px);
+    letter-spacing: .04em; text-transform: uppercase; font-weight: 800;
+  }
+  .head p { margin: 0; color: var(--muted); font-size: clamp(14px, 2vw, 17px); }
+
+  /* ---------- основная раскладка ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+
+  /* ---------- поле ---------- */
+  .board-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+
+  .size-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; justify-content: center; }
+  .size-bar .lbl { color: var(--muted); font-size: 14px; }
+  .stepper { display: inline-flex; align-items: center; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .stepper .val { min-width: 64px; text-align: center; font-weight: 600; font-size: 14px; }
+  .stepper button {
+    width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent;
+    font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted);
+  }
+  .stepper button:hover:not(:disabled) { background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .presets { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .presets button {
+    border: 1px solid var(--line); background: var(--bg); border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .presets button:hover { color: var(--ink); border-color: var(--muted); }
+  .presets button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .grid-wrap { display: flex; justify-content: center; }
+  .grid {
+    display: grid; gap: 5px; width: 100%;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    max-width: min(calc(var(--cols) * 128px), calc((100dvh - 380px) * var(--cols) / var(--rows)));
+    min-width: min(100%, calc(var(--cols) * 40px));
+  }
+  .cell {
+    position: relative; aspect-ratio: 1; border-radius: 7px;
+    background: #fff; border: 1.5px solid var(--line);
+    background-size: cover; background-position: center;
+    cursor: pointer; padding: 0;
+    -webkit-user-select: none; user-select: none;
+  }
+  .cell.filled { border-color: transparent; touch-action: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .cell.drop-ok { outline: 3px solid var(--accent); outline-offset: -1px; }
+  .cell.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cell.drag-src { opacity: .35; }
+  .cell-del {
+    position: absolute; top: -9px; right: -9px; width: 26px; height: 26px;
+    border-radius: 999px; border: 0; background: var(--ink); color: #fff;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: var(--shadow); z-index: 3;
+  }
+  .cell-del:hover { background: var(--accent); }
+  .cell-del svg { width: 13px; height: 13px; }
+
+  /* ---------- сводка и кнопки ---------- */
+  .summary { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: flex-end; justify-content: space-between; }
+  .counts { font-size: 14.5px; line-height: 1.55; color: var(--ink); min-height: 22px; }
+  .counts .fabric-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .counts .fabric-name { font-weight: 700; }
+  .counts .chip { width: 18px; height: 18px; border-radius: 5px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: inline-block; }
+  .counts .empty-hint { color: var(--muted); }
+  .counts .total { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 11px; padding: 12px 20px; font-size: 15px; font-weight: 600;
+    cursor: pointer; text-decoration: none; border: 1.5px solid var(--ink);
+    transition: transform .06s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #332b22; }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: rgba(0,0,0,.05); }
+  .btn[disabled] { opacity: .5; cursor: default; }
+
+  .board-footer { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .link-clear { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 4px; }
+  .link-clear:hover { color: var(--accent); }
+
+  /* ---------- палитра ---------- */
+  .palette-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; position: sticky; top: 16px; }
+  .palette-card h2 { margin: 0 0 4px; font-size: 19px; }
+  .palette-card .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .fabric-group + .fabric-group { margin-top: 18px; }
+  .fabric-group h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .swatch {
+    border: 0; padding: 0; background: none; cursor: grab; text-align: center;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    border-radius: 12px;
+  }
+  .swatch .tile {
+    display: block; aspect-ratio: 1; border-radius: 12px; background-size: cover; background-position: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), var(--shadow);
+    transition: transform .1s ease;
+    pointer-events: none;
+  }
+  .swatch:hover .tile { transform: scale(1.04); }
+  .swatch .name { display: block; margin-top: 6px; font-size: 13.5px; color: var(--ink); pointer-events: none; }
+  .swatch:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .swatch.active .tile { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .swatch.active .name { font-weight: 700; color: var(--accent); }
+
+  .picked-bar {
+    margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft);
+    color: var(--ink); font-size: 13.5px; display: none; align-items: center; gap: 8px;
+  }
+  .picked-bar.show { display: flex; }
+  .picked-bar .chip { width: 20px; height: 20px; border-radius: 6px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); flex: none; }
+  .picked-bar button { margin-left: auto; border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; padding: 2px 6px; }
+  .picked-bar button:hover { color: var(--accent); }
+
+  /* ---------- призрак перетаскивания ---------- */
+  .drag-ghost {
+    position: fixed; z-index: 1000; pointer-events: none;
+    border-radius: 10px; background-size: cover; background-position: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,.3); opacity: .92;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+
+  /* ---------- мобильная версия ---------- */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .palette-card { position: static; order: -1; }
+    .swatches { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+    .grid { max-width: calc(var(--cols) * 128px); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <a class="back-link" id="backLink" href="#">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      Назад на сайт
+    </a>
+    <span class="brand">domicozy</span>
+  </div>
+
+  <div class="head">
+    <h1>Собери своё сочетание</h1>
+    <p>Выбирай коврики от души: кликай по цвету и расставляй модули на поле как хочешь</p>
+  </div>
+
+  <div class="layout">
+
+    <section class="board-card" aria-label="Поле конструктора">
+      <div class="size-bar">
+        <span class="lbl">Размер поля:</span>
+        <span class="stepper" aria-label="Столбцы">
+          <button type="button" id="colsMinus" aria-label="Меньше столбцов">−</button>
+          <span class="val" id="colsVal">6 столбцов</span>
+          <button type="button" id="colsPlus" aria-label="Больше столбцов">+</button>
+        </span>
+        <span class="stepper" aria-label="Ряды">
+          <button type="button" id="rowsMinus" aria-label="Меньше рядов">−</button>
+          <span class="val" id="rowsVal">4 ряда</span>
+          <button type="button" id="rowsPlus" aria-label="Больше рядов">+</button>
+        </span>
+        <span class="presets" id="presets"></span>
+        <span class="lbl" id="fieldDims"></span>
+      </div>
+
+      <div class="grid-wrap">
+        <div class="grid" id="grid" role="group" aria-label="Поле для сборки коврика"></div>
+      </div>
+
+      <div class="summary">
+        <div class="counts" id="counts" aria-live="polite"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="downloadBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Скачать изображение
+          </button>
+          <a class="btn btn-primary" id="catalogLink" href="#" target="_blank" rel="noopener">Перейти к каталогу</a>
+        </div>
+      </div>
+
+      <div class="board-footer">
+        <span class="hint">Перетаскивай модули мышкой или пальцем. Клик по модулю — выбрать, потом можно удалить или перекрасить.</span>
+        <button type="button" class="link-clear" id="clearBtn">Очистить поле</button>
+      </div>
+    </section>
+
+    <aside class="palette-card" aria-label="Варианты ковриков">
+      <h2>Варианты ковриков</h2>
+      <p class="sub">7 цветов, 2 фактуры</p>
+      <div id="palette"></div>
+      <div class="picked-bar" id="pickedBar">
+        <span class="chip" id="pickedChip"></span>
+        <span id="pickedText"></span>
+        <button type="button" id="pickedClear" aria-label="Снять выбор">✕</button>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="visually-hidden" aria-live="polite" id="liveRegion"></div>
+
+<script>
+'use strict';
+
+/* ================== НАСТРОЙКИ (правьте под себя) ================== */
+const CONFIG = {
+  siteUrl: 'https://domicozy.ru/',            // куда ведёт «Назад на сайт»
+  catalogUrl: 'https://domicozy.ru/catalog/', // куда ведёт «Перейти к каталогу»
+  brand: 'domicozy',
+  fileName: 'domicozy-sochtenie.png',         // имя скачиваемой картинки
+  moduleSizeCm: 60.5,                         // размер одного модуля, см
+};
+
+/* Цвета и фактуры. img — путь к текстуре относительно index.html */
+const FABRICS = [
+  { id: 'velour', name: 'Велюр', colors: [
+    { id: 'v-lime',       name: 'лайм',      img: 'textures/Selfie-lime-1.jpg' },
+    { id: 'v-cream',      name: 'крем',      img: 'textures/Selfie-cream-1.jpg' },
+    { id: 'v-cocoa',      name: 'брауни',    img: 'textures/Selfie-cocoa-1.jpg' },
+    { id: 'v-terracotta', name: 'терракота', img: 'textures/Selfie-terracotta-1.jpg' },
+  ]},
+  { id: 'boucle', name: 'Барашек', colors: [
+    { id: 'b-milk',  name: 'молоко',          img: 'textures/Barni-cream-1.jpg' },
+    { id: 'b-green', name: 'пыльная зелень',  img: 'textures/Barni-dusty-green-1.jpg' },
+    { id: 'b-grey',  name: 'графит',          img: 'textures/Barni-grey-1.jpg' },
+  ]},
+];
+
+const MIN_SIDE = 2, MAX_SIDE = 8;
+const PRESETS = [ [2,2], [3,2], [4,3], [6,4], [6,6], [8,6] ];
+/* ================================================================= */
+
+const COLORS = {};
+FABRICS.forEach(f => f.colors.forEach(c => { COLORS[c.id] = { ...c, fabric: f.name }; }));
+
+const $ = sel => document.querySelector(sel);
+const gridEl = $('#grid'), paletteEl = $('#palette'), countsEl = $('#counts');
+const liveEl = $('#liveRegion');
+
+let cols = 6, rows = 4;
+let grid = [];               // grid[r][c] = colorId | null
+let selectedSwatch = null;   // colorId — «прикреплён к курсору»
+let selectedCell = null;     // {r, c} — выбранный модуль на поле
+
+/* ссылки из конфига */
+$('#backLink').href = CONFIG.siteUrl;
+$('#catalogLink').href = CONFIG.catalogUrl;
+
+/* предзагрузка текстур (нужны и для канваса при экспорте) */
+const images = {};
+const imagesReady = Promise.all(
+  Object.values(COLORS).map(c => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { images[c.id] = im; res(); };
+    im.onerror = () => res();
+    im.src = c.img;
+  }))
+);
+
+function announce(msg) {
+  liveEl.textContent = '';
+  setTimeout(() => { liveEl.textContent = msg; }, 60);
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+function fmtCm(v) {
+  return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
+function fieldDimsText() {
+  return `${fmtCm(cols * CONFIG.moduleSizeCm)}×${fmtCm(rows * CONFIG.moduleSizeCm)} см`;
+}
+
+/* ---------------- построение поля ---------------- */
+function rebuildGrid(newCols, newRows) {
+  const old = grid, oldRows = grid.length, oldCols = oldRows ? grid[0].length : 0;
+  grid = [];
+  for (let r = 0; r < newRows; r++) {
+    const row = [];
+    for (let c = 0; c < newCols; c++) {
+      row.push(r < oldRows && c < oldCols ? old[r][c] : null);
+    }
+    grid.push(row);
+  }
+  cols = newCols; rows = newRows;
+  selectedCell = null;
+  renderGrid();
+  updateSizeUI();
+  updateSummary();
+}
+
+function renderGrid() {
+  gridEl.style.setProperty('--cols', cols);
+  gridEl.style.setProperty('--rows', rows);
+  gridEl.innerHTML = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+      cell.tabIndex = 0;
+      cell.setAttribute('role', 'button');
+      gridEl.appendChild(cell);
+    }
+  }
+  paintCells();
+}
+
+function paintCells() {
+  gridEl.querySelectorAll('.cell').forEach(cell => {
+    const r = +cell.dataset.r, c = +cell.dataset.c;
+    const id = grid[r][c];
+    cell.classList.toggle('filled', !!id);
+    cell.style.backgroundImage = id ? `url("${COLORS[id].img}")` : '';
+    cell.classList.toggle('selected', !!selectedCell && selectedCell.r === r && selectedCell.c === c);
+    cell.setAttribute('aria-label',
+      `Ряд ${r + 1}, столбец ${c + 1}: ` +
+      (id ? `${COLORS[id].fabric} ${COLORS[id].name}` : 'пусто'));
+    // кнопка удаления на выбранной ячейке
+    const old = cell.querySelector('.cell-del');
+    if (old) old.remove();
+    if (id && selectedCell && selectedCell.r === r && selectedCell.c === c) {
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'cell-del';
+      del.setAttribute('aria-label', 'Убрать модуль с поля');
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+      del.addEventListener('pointerdown', e => e.stopPropagation());
+      del.addEventListener('click', e => {
+        e.stopPropagation();
+        grid[r][c] = null;
+        selectedCell = null;
+        paintCells(); updateSummary();
+        announce('Модуль убран с поля');
+      });
+      cell.appendChild(del);
+    }
+  });
+}
+
+/* ---------------- палитра ---------------- */
+function renderPalette() {
+  paletteEl.innerHTML = '';
+  FABRICS.forEach(f => {
+    const group = document.createElement('div');
+    group.className = 'fabric-group';
+    const h = document.createElement('h3');
+    h.textContent = f.name;
+    group.appendChild(h);
+    const wrap = document.createElement('div');
+    wrap.className = 'swatches';
+    f.colors.forEach(col => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch';
+      b.dataset.color = col.id;
+      b.setAttribute('aria-label', `${f.name} ${col.name} — выбрать цвет`);
+      b.innerHTML = `<span class="tile" style="background-image:url('${col.img}')"></span><span class="name">${col.name}</span>`;
+      wrap.appendChild(b);
+    });
+    group.appendChild(wrap);
+    paletteEl.appendChild(group);
+  });
+}
+
+function updatePickedBar() {
+  const bar = $('#pickedBar');
+  paletteEl.querySelectorAll('.swatch').forEach(s =>
+    s.classList.toggle('active', s.dataset.color === selectedSwatch));
+  if (selectedSwatch) {
+    const col = COLORS[selectedSwatch];
+    $('#pickedChip').style.backgroundImage = `url("${col.img}")`;
+    $('#pickedText').textContent = `Выбрано: ${col.fabric.toLowerCase()} «${col.name}» — кликните по ячейке поля`;
+    bar.classList.add('show');
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+/* ---------------- сводка ---------------- */
+function countByColor() {
+  const map = {};
+  let total = 0;
+  grid.flat().forEach(id => { if (id) { map[id] = (map[id] || 0) + 1; total++; } });
+  return { map, total };
+}
+
+function updateSummary() {
+  const { map, total } = countByColor();
+  countsEl.innerHTML = '';
+  if (!total) {
+    countsEl.innerHTML = '<span class="empty-hint">Поле пока пустое — добавьте первый модуль из палитры.</span>';
+  } else {
+    FABRICS.forEach(f => {
+      const used = f.colors.filter(c => map[c.id]);
+      if (!used.length) return;
+      const line = document.createElement('div');
+      line.className = 'fabric-line';
+      line.innerHTML = `<span class="fabric-name">${f.name}:</span> ` + used.map(c =>
+        `<span class="chip" style="background-image:url('${c.img}')"></span><span>${c.name} ×${map[c.id]}</span>`
+      ).join('');
+      countsEl.appendChild(line);
+    });
+    const t = document.createElement('div');
+    t.className = 'total';
+    t.textContent = `Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()}`;
+    countsEl.appendChild(t);
+  }
+  document.querySelectorAll('.presets button').forEach(b => {
+    const [pc, pr] = b.dataset.preset.split('x').map(Number);
+    b.classList.toggle('active', pc === cols && pr === rows);
+  });
+}
+
+/* ---------------- размер поля ---------------- */
+function updateSizeUI() {
+  $('#colsVal').textContent = `${cols} ${plural(cols, 'столбец', 'столбца', 'столбцов')}`;
+  $('#rowsVal').textContent = `${rows} ${plural(rows, 'ряд', 'ряда', 'рядов')}`;
+  $('#fieldDims').textContent = `= ${fieldDimsText()}`;
+  $('#colsMinus').disabled = cols <= MIN_SIDE;
+  $('#colsPlus').disabled = cols >= MAX_SIDE;
+  $('#rowsMinus').disabled = rows <= MIN_SIDE;
+  $('#rowsPlus').disabled = rows >= MAX_SIDE;
+}
+
+function renderPresets() {
+  const wrap = $('#presets');
+  PRESETS.forEach(([c, r]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `${c}×${r}`;
+    b.dataset.preset = `${c}x${r}`;
+    b.addEventListener('click', () => rebuildGrid(c, r));
+    wrap.appendChild(b);
+  });
+}
+
+$('#colsMinus').addEventListener('click', () => rebuildGrid(cols - 1, rows));
+$('#colsPlus').addEventListener('click', () => rebuildGrid(cols + 1, rows));
+$('#rowsMinus').addEventListener('click', () => rebuildGrid(cols, rows - 1));
+$('#rowsPlus').addEventListener('click', () => rebuildGrid(cols, rows + 1));
+$('#clearBtn').addEventListener('click', () => {
+  grid = grid.map(row => row.map(() => null));
+  selectedCell = null;
+  paintCells(); updateSummary();
+  announce('Поле очищено');
+});
+$('#pickedClear').addEventListener('click', () => { selectedSwatch = null; updatePickedBar(); });
+
+/* ---------------- действия над ячейками ---------------- */
+function cellAt(r, c) { return gridEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
+
+function placeColor(r, c, colorId) {
+  grid[r][c] = colorId;
+  paintCells(); updateSummary();
+  announce(`${COLORS[colorId].fabric} ${COLORS[colorId].name} — ряд ${r + 1}, столбец ${c + 1}`);
+}
+
+function handleCellClick(r, c) {
+  const id = grid[r][c];
+  if (id) {
+    // клик по занятой ячейке — всегда выбор модуля (потом его можно перекрасить или удалить)
+    selectedCell = (selectedCell && selectedCell.r === r && selectedCell.c === c) ? null : { r, c };
+    if (selectedCell) selectedSwatch = null;
+    updatePickedBar();
+    paintCells();
+    announce(selectedCell ? `Выбран модуль: ${COLORS[id].fabric} ${COLORS[id].name}. Нажмите другой цвет, чтобы перекрасить, или Delete, чтобы убрать.` : 'Выбор снят');
+  } else if (selectedSwatch) {
+    placeColor(r, c, selectedSwatch);
+  } else if (selectedCell) {
+    selectedCell = null;
+    paintCells();
+  }
+}
+
+/* ---------------- перетаскивание (Pointer Events) + клики ---------------- */
+let drag = null;          // {pointerId, startX, startY, type:'new'|'move'|'cell', ...}
+let suppressClick = false; // подавить click, если действие уже обработано через pointer
+
+function onPointerDown(e) {
+  if (e.button !== undefined && e.button !== 0) return;
+  const sw = e.target.closest('.swatch');
+  const cell = e.target.closest('.cell');
+  if (!sw && !cell) return;
+  if (e.target.closest('.cell-del') || e.target.closest('a, input, select')) return;
+
+  let info = null;
+  if (sw) {
+    info = { type: 'new', colorId: sw.dataset.color, source: sw };
+  } else if (cell) {
+    const r = +cell.dataset.r, c = +cell.dataset.c;
+    info = grid[r][c]
+      ? { type: 'move', colorId: grid[r][c], from: { r, c }, source: cell }
+      : { type: 'cell', cell: { r, c }, source: cell };
+  }
+  if (!info) return;
+
+  drag = {
+    pointerId: e.pointerId,
+    startX: e.clientX, startY: e.clientY,
+    active: false, ghost: null,
+    ...info,
+  };
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('pointercancel', onPointerCancel);
+}
+
+function dragTargetCell(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const cell = el && el.closest ? el.closest('.cell') : null;
+  if (!cell || !gridEl.contains(cell)) return null;
+  return { r: +cell.dataset.r, c: +cell.dataset.c, el: cell };
+}
+
+function onPointerMove(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  if (!drag.active) {
+    if (drag.type === 'cell' || Math.hypot(dx, dy) < 6) return;
+    drag.active = true;
+    const size = drag.type === 'move'
+      ? drag.source.getBoundingClientRect().width
+      : 72;
+    const g = document.createElement('div');
+    g.className = 'drag-ghost';
+    g.style.width = g.style.height = size + 'px';
+    g.style.backgroundImage = `url("${COLORS[drag.colorId].img}")`;
+    document.body.appendChild(g);
+    drag.ghost = g;
+    if (drag.type === 'move') drag.source.classList.add('drag-src');
+    document.body.style.cursor = 'grabbing';
+  }
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  gridEl.querySelectorAll('.cell.drop-ok').forEach(x => x.classList.remove('drop-ok'));
+  const t = dragTargetCell(e.clientX, e.clientY);
+  if (t) t.el.classList.add('drop-ok');
+}
+
+function endDrag(e, cancelled) {
+  if (!drag) return;
+  document.removeEventListener('pointermove', onPointerMove);
+  document.removeEventListener('pointerup', onPointerUp);
+  document.removeEventListener('pointercancel', onPointerCancel);
+
+  const d = drag; drag = null;
+  gridEl.querySelectorAll('.cell.drop-ok').forEach(x => x.classList.remove('drop-ok'));
+  document.body.style.cursor = '';
+  if (d.ghost) d.ghost.remove();
+  if (d.type === 'move' && d.source) d.source.classList.remove('drag-src');
+
+  if (cancelled) return;
+
+  // действие обработано здесь — следующий за pointer событием click глушим,
+  // чтобы не сработало дважды (на устройствах, где click после tap приходит)
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 0);
+
+  if (d.active) {
+    // перетаскивание: ищем ячейку под курсором
+    const t = dragTargetCell(e.clientX, e.clientY);
+    if (t) {
+      if (d.type === 'new') {
+        placeColor(t.r, t.c, d.colorId);
+      } else if (d.type === 'move' && (t.r !== d.from.r || t.c !== d.from.c)) {
+        const tmp = grid[t.r][t.c];
+        grid[t.r][t.c] = d.colorId;
+        grid[d.from.r][d.from.c] = tmp; // обмен, если ячейка занята
+        selectedCell = null;
+        paintCells(); updateSummary();
+        announce(`Модуль перенесён: ряд ${t.r + 1}, столбец ${t.c + 1}`);
+      }
+    }
+    return;
+  }
+
+  // тап/клик без перетаскивания
+  if (d.type === 'new') handleSwatchTap(d.colorId);
+  else if (d.type === 'move') handleCellClick(d.from.r, d.from.c);
+  else if (d.type === 'cell') handleCellClick(d.cell.r, d.cell.c);
+}
+
+function onPointerUp(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  endDrag(e, false);
+}
+function onPointerCancel(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  endDrag(e, true);
+}
+
+document.addEventListener('pointerdown', onPointerDown);
+
+function handleSwatchTap(colorId) {
+  if (selectedCell && grid[selectedCell.r][selectedCell.c]) {
+    // перекрасить выбранный модуль
+    placeColor(selectedCell.r, selectedCell.c, colorId);
+    selectedCell = null;
+    paintCells();
+  } else {
+    selectedSwatch = (selectedSwatch === colorId) ? null : colorId;
+    if (selectedSwatch) { selectedCell = null; paintCells(); }
+    updatePickedBar();
+    if (selectedSwatch) announce(`Выбран цвет ${COLORS[colorId].fabric} ${COLORS[colorId].name}. Кликните по ячейке поля.`);
+  }
+}
+
+/* click — запасной путь (клавиатура, скринридеры); после pointer-тапа глушится */
+paletteEl.addEventListener('click', e => {
+  const sw = e.target.closest('.swatch');
+  if (!sw || suppressClick) return;
+  handleSwatchTap(sw.dataset.color);
+});
+
+gridEl.addEventListener('click', e => {
+  const cell = e.target.closest('.cell');
+  if (!cell || suppressClick || e.target.closest('.cell-del')) return;
+  handleCellClick(+cell.dataset.r, +cell.dataset.c);
+});
+
+/* клавиатура: Enter/Space — как клик, Delete — убрать модуль */
+gridEl.addEventListener('keydown', e => {
+  const cell = e.target.closest('.cell');
+  if (!cell) return;
+  const r = +cell.dataset.r, c = +cell.dataset.c;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    handleCellClick(r, c);
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && grid[r][c]) {
+    e.preventDefault();
+    grid[r][c] = null;
+    if (selectedCell && selectedCell.r === r && selectedCell.c === c) selectedCell = null;
+    paintCells(); updateSummary();
+    announce('Модуль убран с поля');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (drag) { endDrag(e, true); return; }
+    if (selectedSwatch || selectedCell) {
+      selectedSwatch = null; selectedCell = null;
+      updatePickedBar(); paintCells();
+    }
+  }
+});
+
+/* ---------------- экспорт в PNG ---------------- */
+async function exportPNG() {
+  const btn = $('#downloadBtn');
+  btn.disabled = true;
+  try {
+    await imagesReady;
+    const scale = 2;
+    const cell = 150, gap = 10, margin = 70;
+    const gridW = cols * cell + (cols - 1) * gap;
+    const gridH = rows * cell + (rows - 1) * gap;
+    const W = Math.max(gridW + margin * 2, 900);
+
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d');
+
+    /* соберём строки сводки заранее, чтобы посчитать высоту */
+    const { map, total } = countByColor();
+    const fabricLines = [];
+    FABRICS.forEach(f => {
+      const used = f.colors.filter(c => map[c.id]);
+      if (used.length) fabricLines.push({ fabric: f, used });
+    });
+
+    const lineH = 46;
+    const summaryH = total ? fabricLines.length * lineH + 50 : 60;
+    const H = 170 + gridH + 60 + summaryH + 110;
+
+    cv.width = W * scale; cv.height = H * scale;
+    ctx.scale(scale, scale);
+
+    /* фон */
+    ctx.fillStyle = '#f6f1e7';
+    ctx.fillRect(0, 0, W, H);
+
+    /* заголовок */
+    ctx.fillStyle = '#4a3f34';
+    ctx.textAlign = 'center';
+    ctx.font = '800 44px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('СОБЕРИ СВОЁ СОЧЕТАНИЕ', W / 2, 92);
+    ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#8d7f6e';
+    ctx.fillText(`Собрано в конструкторе ${CONFIG.brand}`, W / 2, 130);
+
+    /* сетка */
+    const gx = (W - gridW) / 2, gy = 170;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = gx + c * (cell + gap), y = gy + r * (cell + gap);
+        const id = grid[r][c];
+        ctx.save();
+        ctx.beginPath();
+        const rad = 12;
+        ctx.roundRect(x, y, cell, cell, rad);
+        ctx.clip();
+        if (id && images[id]) {
+          ctx.drawImage(images[id], x, y, cell, cell);
+        } else {
+          ctx.fillStyle = '#fffdf8';
+          ctx.fillRect(x, y, cell, cell);
+          ctx.strokeStyle = '#e3d9c8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+        }
+        ctx.restore();
+      }
+    }
+
+    /* сводка */
+    let y = gy + gridH + 64;
+    ctx.textAlign = 'left';
+    if (total) {
+      fabricLines.forEach(({ fabric, used }) => {
+        let x = margin;
+        ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#4a3f34';
+        const label = `${fabric.name}:`;
+        ctx.fillText(label, x, y + 8);
+        x += ctx.measureText(label).width + 18;
+        ctx.font = '400 26px "Segoe UI", system-ui, sans-serif';
+        used.forEach((col, i) => {
+          const txt = `${col.name} ×${map[col.id]}`;
+          const chip = 30;
+          const wTxt = ctx.measureText(txt).width;
+          if (x + chip + 10 + wTxt > W - margin) { x = margin + 40; y += lineH; }
+          if (images[col.id]) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(x, y - 18, chip, chip, 7);
+            ctx.clip();
+            ctx.drawImage(images[col.id], x, y - 18, chip, chip);
+            ctx.restore();
+          }
+          x += chip + 10;
+          ctx.fillStyle = '#4a3f34';
+          ctx.fillText(txt, x, y + 8);
+          x += wTxt + (i < used.length - 1 ? 34 : 0);
+          if (i < used.length - 1) {
+            ctx.fillStyle = '#c9bda9';
+            ctx.fillText('·', x - 20, y + 8);
+          }
+        });
+        y += lineH;
+      });
+      ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#8d7f6e';
+      ctx.fillText(`Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()} · модуль ${fmtCm(CONFIG.moduleSizeCm)}×${fmtCm(CONFIG.moduleSizeCm)} см`, margin, y + 6);
+    } else {
+      ctx.font = '400 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#8d7f6e';
+      ctx.fillText('Поле пустое — добавьте модули в конструкторе.', margin, y + 6);
+    }
+
+    /* подвал */
+    ctx.textAlign = 'center';
+    ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = '#b85c33';
+    ctx.fillText(CONFIG.catalogUrl.replace(/^https?:\/\//, ''), W / 2, H - 44);
+
+    /* скачивание */
+    const blob = await new Promise((res, rej) => {
+      try { cv.toBlob(b => b ? res(b) : rej(new Error('toBlob failed')), 'image/png'); }
+      catch (err) { rej(err); }
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = CONFIG.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    announce('Изображение сохранено');
+  } catch (err) {
+    console.error(err);
+    alert('Не получилось сохранить картинку. Если вы открыли файл прямо с диска, попробуйте через сайт — там всё сработает.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('#downloadBtn').addEventListener('click', exportPNG);
+
+/* ---------------- старт ---------------- */
+renderPalette();
+renderPresets();
+rebuildGrid(6, 4);
+</script>
+</body>
+</html>
