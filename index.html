@@ -174,9 +174,28 @@
   /* ---------- мобильная версия ---------- */
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; }
-    .palette-card { position: static; order: -1; }
-    .swatches { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
     .grid { max-width: calc(var(--cols) * 128px); }
+
+    /* палитра — прилипшая панель снизу, всегда под рукой */
+    .app { padding-bottom: 150px; }
+    .palette-card {
+      position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60;
+      border-radius: 18px 18px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+      box-shadow: 0 -6px 24px rgba(74, 63, 52, .18);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .palette-card h2, .palette-card .sub { display: none; }
+    #palette {
+      display: flex; gap: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .fabric-group { flex: none; }
+    .fabric-group + .fabric-group { margin-top: 0; }
+    .fabric-group h3 { margin: 0 0 6px; font-size: 11px; }
+    .swatches { display: flex; gap: 8px; }
+    .swatch { width: 58px; flex: none; }
+    .swatch .name { font-size: 10.5px; margin-top: 3px; line-height: 1.15; }
+    .picked-bar { margin-top: 8px; padding: 6px 10px; font-size: 12.5px; }
   }
 </style>
 </head>
