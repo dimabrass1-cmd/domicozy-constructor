@@ -71,25 +71,25 @@
 
   .grid-wrap { display: flex; justify-content: center; }
   .grid {
-    display: grid; gap: 5px; width: 100%;
+    display: grid; gap: 0; width: 100%;
     grid-template-columns: repeat(var(--cols), 1fr);
     max-width: min(calc(var(--cols) * 128px), calc((100dvh - 380px) * var(--cols) / var(--rows)));
     min-width: min(100%, calc(var(--cols) * 40px));
   }
   .cell {
-    position: relative; aspect-ratio: 1; border-radius: 7px;
-    background: #fff; border: 1.5px solid var(--line);
+    position: relative; aspect-ratio: 1; border-radius: 0;
+    background: #fff; border: 0; box-shadow: inset 0 0 0 1px var(--line);
     background-size: cover; background-position: center;
     cursor: pointer; padding: 0;
     -webkit-user-select: none; user-select: none;
   }
-  .cell.filled { border-color: transparent; touch-action: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .cell.filled { box-shadow: none; touch-action: none; }
   .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
   .cell.drop-ok { outline: 3px solid var(--accent); outline-offset: -1px; }
   .cell.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
   .cell.drag-src { opacity: .35; }
   .cell-del {
-    position: absolute; top: -9px; right: -9px; width: 26px; height: 26px;
+    position: absolute; top: 4px; right: 4px; width: 26px; height: 26px;
     border-radius: 999px; border: 0; background: var(--ink); color: #fff;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
     box-shadow: var(--shadow); z-index: 3;
@@ -731,7 +731,7 @@ async function exportPNG() {
   try {
     await imagesReady;
     const scale = 2;
-    const cell = 150, gap = 10, margin = 70;
+    const cell = 150, gap = 0, margin = 70;
     const gridW = cols * cell + (cols - 1) * gap;
     const gridH = rows * cell + (rows - 1) * gap;
     const W = Math.max(gridW + margin * 2, 900);
@@ -773,12 +773,8 @@ async function exportPNG() {
       for (let c = 0; c < cols; c++) {
         const x = gx + c * (cell + gap), y = gy + r * (cell + gap);
         const id = grid[r][c];
-        ctx.save();
-        ctx.beginPath();
-        const rad = 12;
-        ctx.roundRect(x, y, cell, cell, rad);
-        ctx.clip();
         if (id && images[id]) {
+          // выложенные модули стыкуются вплотную, как в реальности
           ctx.drawImage(images[id], x, y, cell, cell);
         } else {
           ctx.fillStyle = '#fffdf8';
@@ -787,9 +783,12 @@ async function exportPNG() {
           ctx.lineWidth = 2;
           ctx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
         }
-        ctx.restore();
       }
     }
+    /* тонкая рамка по периметру собранного полотна */
+    ctx.strokeStyle = '#d8cdba';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(gx, gy, gridW, gridH);
 
     /* сводка */
     let y = gy + gridH + 64;
