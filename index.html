@@ -71,10 +71,16 @@
 
   .grid-wrap { display: flex; justify-content: center; }
   .grid {
+    position: relative;
     display: grid; gap: 0; width: 100%;
     grid-template-columns: repeat(var(--cols), 1fr);
     max-width: min(calc(var(--cols) * 128px), calc((100dvh - 380px) * var(--cols) / var(--rows)));
     min-width: min(100%, calc(var(--cols) * 40px));
+  }
+  /* единый свет на всё полотно — падает слева сверху, как в одной комнате */
+  .grid::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(135deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.12) 100%);
   }
   .cell {
     position: relative; aspect-ratio: 1; border-radius: 0;
@@ -84,17 +90,16 @@
     -webkit-user-select: none; user-select: none;
   }
   .cell.filled { box-shadow: none; touch-action: none; }
-  .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-  .cell.drop-ok { outline: 3px solid var(--accent); outline-offset: -1px; }
-  .cell.selected { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cell:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
+  .cell.drop-ok { box-shadow: inset 0 0 0 3px var(--accent); }
+  .cell.selected { box-shadow: inset 0 0 0 3px var(--accent); }
   .cell.drag-src { opacity: .35; }
   .cell-del {
     position: absolute; top: 4px; right: 4px; width: 26px; height: 26px;
     border-radius: 999px; border: 0; background: var(--ink); color: #fff;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
     box-shadow: var(--shadow); z-index: 3;
-  }
-  .cell-del:hover { background: var(--accent); }
+  }  .cell-del:hover { background: var(--accent); }
   .cell-del svg { width: 13px; height: 13px; }
 
   /* ---------- сводка и кнопки ---------- */
@@ -103,6 +108,8 @@
   .counts .fabric-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .counts .fabric-name { font-weight: 700; }
   .counts .chip { width: 18px; height: 18px; border-radius: 5px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: inline-block; }
+  .counts .fabric-sum { color: var(--muted); font-size: 13px; }
+  .counts .grand { color: var(--ink); font-size: 15px; }
   .counts .empty-hint { color: var(--muted); }
   .counts .total { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
 
@@ -281,6 +288,7 @@ const CONFIG = {
   brand: 'domicozy',
   fileName: 'domicozy-sochtenie.png',         // имя скачиваемой картинки
   moduleSizeCm: 60.5,                         // размер одного модуля, см
+  prices: { velour: 2500, boucle: 3000 },     // цена модуля по фактуре, ₽
 };
 
 /* Цвета и фактуры. img — путь к текстуре относительно index.html */
@@ -343,6 +351,16 @@ function plural(n, one, few, many) {
 
 function fmtCm(v) {
   return String(Math.round(v * 10) / 10).replace('.', ',');
+}
+
+function fmtPrice(n) {
+  return n.toLocaleString('ru-RU') + ' ₽';
+}
+
+function totalPrice(map) {
+  let sum = 0;
+  FABRICS.forEach(f => f.colors.forEach(c => { sum += (map[c.id] || 0) * CONFIG.prices[f.id]; }));
+  return sum;
 }
 
 function fieldDimsText() {
@@ -423,7 +441,7 @@ function renderPalette() {
     const group = document.createElement('div');
     group.className = 'fabric-group';
     const h = document.createElement('h3');
-    h.textContent = f.name;
+    h.textContent = `${f.name} — ${fmtPrice(CONFIG.prices[f.id])}`;
     group.appendChild(h);
     const wrap = document.createElement('div');
     wrap.className = 'swatches';
@@ -472,16 +490,17 @@ function updateSummary() {
     FABRICS.forEach(f => {
       const used = f.colors.filter(c => map[c.id]);
       if (!used.length) return;
+      const cnt = used.reduce((s, c) => s + map[c.id], 0);
       const line = document.createElement('div');
       line.className = 'fabric-line';
       line.innerHTML = `<span class="fabric-name">${f.name}:</span> ` + used.map(c =>
         `<span class="chip" style="background-image:url('${c.img}')"></span><span>${c.name} ×${map[c.id]}</span>`
-      ).join('');
+      ).join('') + `<span class="fabric-sum">= ${fmtPrice(cnt * CONFIG.prices[f.id])}</span>`;
       countsEl.appendChild(line);
     });
     const t = document.createElement('div');
     t.className = 'total';
-    t.textContent = `Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()}`;
+    t.innerHTML = `Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()} · <b class="grand">Итого: ${fmtPrice(totalPrice(map))}</b>`;
     countsEl.appendChild(t);
   }
   document.querySelectorAll('.presets button').forEach(b => {
@@ -748,7 +767,7 @@ async function exportPNG() {
     });
 
     const lineH = 46;
-    const summaryH = total ? fabricLines.length * lineH + 50 : 60;
+    const summaryH = total ? fabricLines.length * lineH + 96 : 60;
     const H = 170 + gridH + 60 + summaryH + 110;
 
     cv.width = W * scale; cv.height = H * scale;
@@ -790,6 +809,14 @@ async function exportPNG() {
     ctx.lineWidth = 2;
     ctx.strokeRect(gx, gy, gridW, gridH);
 
+    /* единый свет на всё полотно — слева сверху, как в одной комнате */
+    const lg = ctx.createLinearGradient(gx, gy, gx + gridW, gy + gridH);
+    lg.addColorStop(0, 'rgba(255,255,255,0.14)');
+    lg.addColorStop(0.45, 'rgba(255,255,255,0)');
+    lg.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(gx, gy, gridW, gridH);
+
     /* сводка */
     let y = gy + gridH + 64;
     ctx.textAlign = 'left';
@@ -829,6 +856,9 @@ async function exportPNG() {
       ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
       ctx.fillStyle = '#8d7f6e';
       ctx.fillText(`Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()} · модуль ${fmtCm(CONFIG.moduleSizeCm)}×${fmtCm(CONFIG.moduleSizeCm)} см`, margin, y + 6);
+      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#4a3f34';
+      ctx.fillText(`Итого: ${fmtPrice(totalPrice(map))}`, margin, y + 48);
     } else {
       ctx.font = '400 24px "Segoe UI", system-ui, sans-serif';
       ctx.fillStyle = '#8d7f6e';
