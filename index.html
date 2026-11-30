@@ -270,7 +270,7 @@
     .fabric-group { flex: 0 0 auto; }
     .fabric-group h3 { margin: 0 0 5px; font-size: 11px; }
     .swatches { display: flex; gap: 8px; }
-    .swatch { width: 56px; flex: 0 0 56px; }
+    .swatch { width: 56px; flex: 0 0 56px; touch-action: pan-x; }
     .swatch .tile { border-radius: 10px; }
     .swatch .name { font-size: 10px; margin-top: 3px; line-height: 1.1; }
   }
@@ -666,6 +666,7 @@ let suppressClick = false; // подавить click, если действие 
 
 function onPointerDown(e) {
   if (e.button !== undefined && e.button !== 0) return;
+  if (e.pointerType === 'touch' && e.target.closest('#palette')) return;
   const sw = e.target.closest('.swatch');
   const cell = e.target.closest('.cell');
   if (!sw && !cell) return;
