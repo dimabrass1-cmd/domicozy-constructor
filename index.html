@@ -394,7 +394,7 @@ const gridEl = $('#grid'), paletteEl = $('#palette'), countsEl = $('#counts');
 const liveEl = $('#liveRegion');
 const backLabelEl = $('#backLink .back-label');
 function updateBackLabel() {
-  backLabelEl.textContent = window.matchMedia('(max-width: 900px)').matches ? 'В магазин' : 'Назад в магазин';
+  backLabelEl.textContent = 'В магазин';
 }
 updateBackLabel();
 window.addEventListener('resize', updateBackLabel);
