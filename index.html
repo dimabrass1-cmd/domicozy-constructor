@@ -705,6 +705,15 @@ function onPointerMove(e) {
   const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
   if (!drag.active) {
     if (drag.type === 'cell' || Math.hypot(dx, dy) < 6) return;
+    if (e.pointerType === 'touch' && drag.type === 'new' && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) >= 6) {
+      drag = null;
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 120);
+      return;
+    }
     drag.active = true;
     const size = drag.type === 'move'
       ? drag.source.getBoundingClientRect().width
