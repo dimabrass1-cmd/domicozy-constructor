@@ -257,7 +257,10 @@
       padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
     }
     .palette-card h2, .price-line { display: none; }
-    .fabric-group + .fabric-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .fabric-group + .fabric-group {
+      margin-top: 0; padding-top: 0; padding-left: 16px;
+      border-top: 0; border-left: 1px solid var(--line);
+    }
     #palette {
       display: flex; align-items: flex-start; gap: 16px; overflow-x: auto;
       overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
