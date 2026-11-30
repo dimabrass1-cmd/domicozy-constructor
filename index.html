@@ -711,7 +711,6 @@ function onPointerMove(e) {
       document.removeEventListener('pointerup', onPointerUp);
       document.removeEventListener('pointercancel', onPointerCancel);
       suppressClick = true;
-      setTimeout(() => { suppressClick = false; }, 120);
       return;
     }
     drag.active = true;
@@ -805,13 +804,15 @@ function handleSwatchTap(colorId) {
 /* click — запасной путь (клавиатура, скринридеры); после pointer-тапа глушится */
 paletteEl.addEventListener('click', e => {
   const sw = e.target.closest('.swatch');
-  if (!sw || suppressClick) return;
+  if (!sw) return;
+  if (suppressClick) { suppressClick = false; return; }
   handleSwatchTap(sw.dataset.color);
 });
 
 gridEl.addEventListener('click', e => {
   const cell = e.target.closest('.cell');
-  if (!cell || suppressClick || e.target.closest('.cell-del')) return;
+  if (!cell || e.target.closest('.cell-del')) return;
+  if (suppressClick) { suppressClick = false; return; }
   handleCellClick(+cell.dataset.r, +cell.dataset.c);
 });
 
