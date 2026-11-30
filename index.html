@@ -666,7 +666,6 @@ let suppressClick = false; // подавить click, если действие 
 
 function onPointerDown(e) {
   if (e.button !== undefined && e.button !== 0) return;
-  if (e.pointerType === 'touch' && e.target.closest('#palette')) return;
   const sw = e.target.closest('.swatch');
   const cell = e.target.closest('.cell');
   if (!sw && !cell) return;
