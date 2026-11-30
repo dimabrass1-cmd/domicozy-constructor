@@ -5,14 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Конструктор ковриков — domicozy</title>
 <style>
+  @font-face {
+    font-family: 'Oswald';
+    src: url('fonts/Oswald-var.woff2') format('woff2-variations');
+    font-weight: 200 700;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
     --bg: #f6f1e7;
     --panel: #fffdf8;
     --ink: #4a3f34;
     --muted: #8d7f6e;
     --line: #e3d9c8;
-    --accent: #b85c33;
-    --accent-soft: #f3e2d6;
+    --accent: #EA5300;
+    --accent-soft: #fdeee2;
     --radius: 14px;
     --shadow: 0 2px 10px rgba(74, 63, 52, .08);
   }
@@ -21,7 +28,8 @@
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-family: 'Oswald', "Segoe UI", system-ui, sans-serif;
+    font-weight: 400;
     -webkit-tap-highlight-color: transparent;
   }
   button { font: inherit; color: inherit; touch-action: manipulation; }
@@ -36,14 +44,15 @@
     padding: 8px 10px; border-radius: 10px;
   }
   .back-link:hover { color: var(--ink); background: rgba(0,0,0,.04); }
-  .brand { margin-left: auto; font-weight: 700; letter-spacing: .06em; color: var(--muted); font-size: 15px; }
+  .brand { margin-left: auto; display: flex; align-items: center; }
+  .brand svg { display: block; height: 30px; width: auto; }
 
-  .head { text-align: center; margin: 8px 0 22px; }
+  .head { text-align: left; margin: 8px 0 22px; }
   .head h1 {
-    margin: 0 0 8px; font-size: clamp(24px, 4vw, 38px);
-    letter-spacing: .04em; text-transform: uppercase; font-weight: 800;
+    margin: 0 0 6px; font-size: clamp(26px, 4vw, 40px);
+    letter-spacing: .02em; text-transform: uppercase; font-weight: 700;
   }
-  .head p { margin: 0; color: var(--muted); font-size: clamp(14px, 2vw, 17px); }
+  .head p { margin: 0; color: var(--muted); font-size: clamp(14px, 2vw, 17px); font-weight: 300; }
 
   /* ---------- основная раскладка ---------- */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
@@ -99,38 +108,52 @@
     border-radius: 999px; border: 0; background: var(--ink); color: #fff;
     display: flex; align-items: center; justify-content: center; cursor: pointer;
     box-shadow: var(--shadow); z-index: 3;
-  }  .cell-del:hover { background: var(--accent); }
+  }
+  .cell-del:hover { background: var(--accent); }
   .cell-del svg { width: 13px; height: 13px; }
 
-  /* ---------- сводка и кнопки ---------- */
-  .summary { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: flex-end; justify-content: space-between; }
-  .counts { font-size: 14.5px; line-height: 1.55; color: var(--ink); min-height: 22px; }
-  .counts .fabric-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .counts .fabric-name { font-weight: 700; }
-  .counts .chip { width: 18px; height: 18px; border-radius: 5px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: inline-block; }
-  .counts .fabric-sum { color: var(--muted); font-size: 13px; }
-  .counts .grand { color: var(--ink); font-size: 15px; }
-  .counts .empty-hint { color: var(--muted); }
-  .counts .total { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+  /* ---------- информация под полем ---------- */
+  .field-info {
+    margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); font-weight: 300;
+  }
+  .field-actions { display: inline-flex; gap: 16px; align-items: center; }
+  .link-dl {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: none; border: 0; padding: 4px 2px; cursor: pointer;
+    color: var(--accent); font-size: 14px; font-weight: 400; text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-dl:hover { color: #c74300; }
+  .link-clear { background: none; border: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 14px; font-weight: 300; padding: 4px 2px; }
+  .link-clear:hover { color: var(--accent); }
 
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* ---------- сводка и кнопка корзины ---------- */
+  .summary {
+    margin-top: 16px; padding: 16px 18px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between;
+  }
+  .counts { font-size: 15px; line-height: 1.6; color: var(--ink); min-height: 22px; font-weight: 300; }
+  .counts .total-head { font-weight: 600; font-size: 17px; margin-bottom: 4px; }
+  .counts .fabric-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .counts .fabric-name { font-weight: 500; }
+  .counts .chip { width: 18px; height: 18px; border-radius: 5px; background-size: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: inline-block; }
+  .counts .empty-hint { color: var(--muted); }
+
+  .cart { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    border-radius: 11px; padding: 12px 20px; font-size: 15px; font-weight: 600;
-    cursor: pointer; text-decoration: none; border: 1.5px solid var(--ink);
+    border-radius: 999px; padding: 13px 34px; font-size: 16px; font-weight: 500;
+    cursor: pointer; text-decoration: none; border: 0;
     transition: transform .06s ease;
   }
   .btn:active { transform: scale(.97); }
-  .btn-primary { background: var(--ink); color: #fff; }
-  .btn-primary:hover { background: #332b22; }
-  .btn-ghost { background: transparent; color: var(--ink); }
-  .btn-ghost:hover { background: rgba(0,0,0,.05); }
-  .btn[disabled] { opacity: .5; cursor: default; }
-
-  .board-footer { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .hint { color: var(--muted); font-size: 13px; }
-  .link-clear { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; padding: 4px; }
-  .link-clear:hover { color: var(--accent); }
+  .btn-cart { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(234, 83, 0, .35); }
+  .btn-cart:hover { background: #c74300; }
+  .btn-cart[disabled] { opacity: .45; cursor: default; box-shadow: none; }
+  .cart-sum { color: var(--muted); font-size: 14px; font-weight: 300; }
 
   /* ---------- палитра ---------- */
   .palette-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; position: sticky; top: 16px; }
@@ -203,6 +226,11 @@
     .swatch { width: 58px; flex: none; }
     .swatch .name { font-size: 10.5px; margin-top: 3px; line-height: 1.15; }
     .picked-bar { margin-top: 8px; padding: 6px 10px; font-size: 12.5px; }
+
+    /* сводка и корзина на всю ширину */
+    .summary { flex-direction: column; align-items: stretch; gap: 16px; }
+    .cart { align-items: stretch; }
+    .cart-sum { text-align: center; }
   }
 </style>
 </head>
@@ -214,12 +242,20 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       Назад на сайт
     </a>
-    <span class="brand">domicozy</span>
+    <span class="brand" id="brandLogo">
+      <svg id="logoSvg" viewBox="0 0 133 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ДОМИ">
+        <path d="M0 24.899C0 23.7322 0.871331 22.7863 1.94617 22.7863H10.843C11.9178 22.7863 12.7891 23.7322 12.7891 24.899V31.086C12.7891 32.2528 11.9178 33.1987 10.843 33.1987H1.94617C0.87133 33.1987 0 32.2528 0 31.086V24.899Z" fill="#EA5300"/>
+        <path d="M31.6946 0C33.0765 0 34.1969 1.21622 34.1969 2.71635V30.4824C34.1969 31.9826 33.0765 33.1988 31.6946 33.1988H6.11642C4.73451 33.1987 3.61411 31.9826 3.61411 30.4824V2.71635C3.61413 1.21625 4.73452 4.11736e-05 6.11642 0H31.6946ZM16.1256 12.0722C15.3579 12.0722 14.7355 12.7479 14.7355 13.5813V19.6175C14.7355 20.4509 15.3579 21.1266 16.1256 21.1266H21.686C22.4537 21.1266 23.0761 20.4509 23.0762 19.6175V13.5813C23.0761 12.7479 22.4537 12.0722 21.686 12.0722H16.1256Z" fill-rule="evenodd" clip-rule="evenodd" fill="#EA5300"/>
+        <path d="M127.22 33.2827C125.716 33.2827 124.485 31.9849 124.441 30.3534L124.381 28.152L122.163 31.0801C121.107 32.4746 119.531 33.2827 117.868 33.2827L104.919 33.2827C103.537 33.2827 102.417 32.0666 102.417 30.5664V2.49844C102.417 1.16497 103.413 0.0839844 104.641 0.0839844H110.007C111.356 0.0839844 112.462 1.24451 112.508 2.70784L112.592 5.36898L114.706 2.41604C115.759 0.944686 117.38 0.0839844 119.096 0.0839844H130.497C131.879 0.0839844 133 1.30009 133 2.80024V30.8682C133 32.2017 132.004 33.2827 130.775 33.2827L127.22 33.2827Z" fill="#EA5300"/>
+        <path d="M64.4438 0C65.8256 5.744e-05 66.9458 1.21626 66.9459 2.71635V30.4824C66.9459 31.9826 65.8257 33.1987 64.4438 33.1988H38.8654C37.4835 33.1987 36.3633 31.9826 36.3633 30.4824V2.71635C36.3633 1.21625 37.4835 4.65946e-05 38.8654 0H64.4438ZM48.874 12.0722C48.1063 12.0723 47.4838 12.7479 47.4838 13.5813V19.6175C47.4838 20.4509 48.1063 21.1265 48.874 21.1266H54.4345C55.2023 21.1265 55.8247 20.4509 55.8247 19.6175V13.5813C55.8247 12.7479 55.2023 12.0722 54.4345 12.0722H48.874Z" fill-rule="evenodd" clip-rule="evenodd" fill="#EA5300"/>
+        <path d="M100.251 30.9011V2.80024C100.251 1.30009 99.1308 0.0839844 97.7488 0.0839844H91.2795C89.0639 0.0839844 87.0136 1.35624 85.8892 3.42872L84.8385 5.3656L83.9307 3.58559C82.8287 1.42488 80.733 0.0839844 78.4579 0.0839844H71.6145C70.2326 0.0839844 69.1123 1.30009 69.1123 2.80024V30.9011C69.1123 32.2346 70.1081 33.3155 71.3365 33.3155H75.3724C76.6007 33.3155 77.5965 32.2346 77.5965 30.9011V28.0293L77.6797 28.1779C80.9061 33.9471 88.6443 33.8655 91.7668 28.0293V30.9011C91.7668 32.2346 92.7626 33.3155 93.991 33.3155H98.0269C99.2553 33.3155 100.251 32.2346 100.251 30.9011Z" fill="#EA5300"/>
+      </svg>
+    </span>
   </div>
 
   <div class="head">
-    <h1>Собери своё сочетание</h1>
-    <p>Выбирай коврики от души: кликай по цвету и расставляй модули на поле как хочешь</p>
+    <h1>Собери свое сочетание</h1>
+    <p>Выбирайте цвет и фактуру каждого коврика, создавая свой идеальный набор</p>
   </div>
 
   <div class="layout">
@@ -245,26 +281,29 @@
         <div class="grid" id="grid" role="group" aria-label="Поле для сборки коврика"></div>
       </div>
 
-      <div class="summary">
-        <div class="counts" id="counts" aria-live="polite"></div>
-        <div class="actions">
-          <button type="button" class="btn btn-ghost" id="downloadBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <div class="field-info">
+        <span id="fieldCap">Поле: 12 ковриков (240 × 180 см)</span>
+        <span class="field-actions">
+          <button type="button" class="link-dl" id="downloadBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Скачать изображение
           </button>
-          <a class="btn btn-primary" id="catalogLink" href="#" target="_blank" rel="noopener">Перейти к каталогу</a>
-        </div>
+          <button type="button" class="link-clear" id="clearBtn">Очистить поле</button>
+        </span>
       </div>
 
-      <div class="board-footer">
-        <span class="hint">Перетаскивай модули мышкой или пальцем. Клик по модулю — выбрать, потом можно удалить или перекрасить.</span>
-        <button type="button" class="link-clear" id="clearBtn">Очистить поле</button>
+      <div class="summary">
+        <div class="counts" id="counts" aria-live="polite"></div>
+        <div class="cart">
+          <a class="btn btn-cart" id="catalogLink" href="#" target="_blank" rel="noopener">Добавить в корзину</a>
+          <div class="cart-sum" id="cartSum"></div>
+        </div>
       </div>
     </section>
 
     <aside class="palette-card" aria-label="Варианты ковриков">
       <h2>Варианты ковриков</h2>
-      <p class="sub">7 цветов, 2 фактуры</p>
+      <p class="sub" id="paletteSub"></p>
       <div id="palette"></div>
       <div class="picked-bar" id="pickedBar">
         <span class="chip" id="pickedChip"></span>
@@ -284,11 +323,11 @@
 /* ================== НАСТРОЙКИ (правьте под себя) ================== */
 const CONFIG = {
   siteUrl: 'https://domicozy.ru/',            // куда ведёт «Назад на сайт»
-  catalogUrl: 'https://domicozy.ru/catalog/', // куда ведёт «Перейти к каталогу»
-  brand: 'domicozy',
+  catalogUrl: 'https://domicozy.ru/catalog/', // куда ведёт «Добавить в корзину»
+  brand: 'ДОМИ',
   fileName: 'domicozy-sochtenie.png',         // имя скачиваемой картинки
-  moduleSizeCm: 60.5,                         // размер одного модуля, см
-  prices: { velour: 2500, boucle: 3000 },     // цена модуля по фактуре, ₽
+  moduleSizeCm: 60.5,                         // размер одного коврика, см
+  pricePerModule: 3400,                       // цена одного коврика, ₽
 };
 
 /* Цвета и фактуры. img — путь к текстуре относительно index.html */
@@ -300,9 +339,9 @@ const FABRICS = [
     { id: 'v-terracotta', name: 'терракота', img: 'textures/Selfie-terracotta-1.jpg' },
   ]},
   { id: 'boucle', name: 'Барашек', colors: [
-    { id: 'b-milk',  name: 'молоко',          img: 'textures/Barni-cream-1.jpg' },
-    { id: 'b-green', name: 'пыльная зелень',  img: 'textures/Barni-dusty-green-1.jpg' },
-    { id: 'b-grey',  name: 'графит',          img: 'textures/Barni-grey-1.jpg' },
+    { id: 'b-milk',  name: 'молоко', img: 'textures/Barni-cream-1.jpg' },
+    { id: 'b-green', name: 'шалфей', img: 'textures/Barni-dusty-green-1.jpg' },
+    { id: 'b-grey',  name: 'графит', img: 'textures/Barni-grey-1.jpg' },
   ]},
 ];
 
@@ -320,7 +359,7 @@ const liveEl = $('#liveRegion');
 let cols = 6, rows = 4;
 let grid = [];               // grid[r][c] = colorId | null
 let selectedSwatch = null;   // colorId — «прикреплён к курсору»
-let selectedCell = null;     // {r, c} — выбранный модуль на поле
+let selectedCell = null;     // {r, c} — выбранный коврик на поле
 
 /* ссылки из конфига */
 $('#backLink').href = CONFIG.siteUrl;
@@ -357,10 +396,8 @@ function fmtPrice(n) {
   return n.toLocaleString('ru-RU') + ' ₽';
 }
 
-function totalPrice(map) {
-  let sum = 0;
-  FABRICS.forEach(f => f.colors.forEach(c => { sum += (map[c.id] || 0) * CONFIG.prices[f.id]; }));
-  return sum;
+function totalPrice(count) {
+  return count * CONFIG.pricePerModule;
 }
 
 function fieldDimsText() {
@@ -419,7 +456,7 @@ function paintCells() {
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'cell-del';
-      del.setAttribute('aria-label', 'Убрать модуль с поля');
+      del.setAttribute('aria-label', 'Убрать коврик с поля');
       del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
       del.addEventListener('pointerdown', e => e.stopPropagation());
       del.addEventListener('click', e => {
@@ -427,7 +464,7 @@ function paintCells() {
         grid[r][c] = null;
         selectedCell = null;
         paintCells(); updateSummary();
-        announce('Модуль убран с поля');
+        announce('Коврик убран с поля');
       });
       cell.appendChild(del);
     }
@@ -441,7 +478,7 @@ function renderPalette() {
     const group = document.createElement('div');
     group.className = 'fabric-group';
     const h = document.createElement('h3');
-    h.textContent = `${f.name} — ${fmtPrice(CONFIG.prices[f.id])}`;
+    h.textContent = f.name;
     group.appendChild(h);
     const wrap = document.createElement('div');
     wrap.className = 'swatches';
@@ -485,24 +522,25 @@ function updateSummary() {
   const { map, total } = countByColor();
   countsEl.innerHTML = '';
   if (!total) {
-    countsEl.innerHTML = '<span class="empty-hint">Поле пока пустое — добавьте первый модуль из палитры.</span>';
+    countsEl.innerHTML = '<span class="empty-hint">Поле пока пустое — добавьте первый коврик из палитры.</span>';
   } else {
+    const head = document.createElement('div');
+    head.className = 'total-head';
+    head.textContent = `Итого: ${total} ${plural(total, 'коврик', 'коврика', 'ковриков')}`;
+    countsEl.appendChild(head);
     FABRICS.forEach(f => {
       const used = f.colors.filter(c => map[c.id]);
       if (!used.length) return;
-      const cnt = used.reduce((s, c) => s + map[c.id], 0);
       const line = document.createElement('div');
       line.className = 'fabric-line';
       line.innerHTML = `<span class="fabric-name">${f.name}:</span> ` + used.map(c =>
         `<span class="chip" style="background-image:url('${c.img}')"></span><span>${c.name} ×${map[c.id]}</span>`
-      ).join('') + `<span class="fabric-sum">= ${fmtPrice(cnt * CONFIG.prices[f.id])}</span>`;
+      ).join('');
       countsEl.appendChild(line);
     });
-    const t = document.createElement('div');
-    t.className = 'total';
-    t.innerHTML = `Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()} · <b class="grand">Итого: ${fmtPrice(totalPrice(map))}</b>`;
-    countsEl.appendChild(t);
   }
+  $('#cartSum').textContent = `Сумма: ${fmtPrice(totalPrice(total))}`;
+  $('#catalogLink').toggleAttribute('disabled', total === 0);
   document.querySelectorAll('.presets button').forEach(b => {
     const [pc, pr] = b.dataset.preset.split('x').map(Number);
     b.classList.toggle('active', pc === cols && pr === rows);
@@ -514,6 +552,7 @@ function updateSizeUI() {
   $('#colsVal').textContent = `${cols} ${plural(cols, 'столбец', 'столбца', 'столбцов')}`;
   $('#rowsVal').textContent = `${rows} ${plural(rows, 'ряд', 'ряда', 'рядов')}`;
   $('#fieldDims').textContent = `= ${fieldDimsText()}`;
+  $('#fieldCap').textContent = `Поле: ${cols * rows} ${plural(cols * rows, 'коврик', 'коврика', 'ковриков')} (${fieldDimsText()})`;
   $('#colsMinus').disabled = cols <= MIN_SIDE;
   $('#colsPlus').disabled = cols >= MAX_SIDE;
   $('#rowsMinus').disabled = rows <= MIN_SIDE;
@@ -556,12 +595,12 @@ function placeColor(r, c, colorId) {
 function handleCellClick(r, c) {
   const id = grid[r][c];
   if (id) {
-    // клик по занятой ячейке — всегда выбор модуля (потом его можно перекрасить или удалить)
+    // клик по занятой ячейке — всегда выбор коврика (потом его можно перекрасить или удалить)
     selectedCell = (selectedCell && selectedCell.r === r && selectedCell.c === c) ? null : { r, c };
     if (selectedCell) selectedSwatch = null;
     updatePickedBar();
     paintCells();
-    announce(selectedCell ? `Выбран модуль: ${COLORS[id].fabric} ${COLORS[id].name}. Нажмите другой цвет, чтобы перекрасить, или Delete, чтобы убрать.` : 'Выбор снят');
+    announce(selectedCell ? `Выбран коврик: ${COLORS[id].fabric} ${COLORS[id].name}. Нажмите другой цвет, чтобы перекрасить, или Delete, чтобы убрать.` : 'Выбор снят');
   } else if (selectedSwatch) {
     placeColor(r, c, selectedSwatch);
   } else if (selectedCell) {
@@ -666,7 +705,7 @@ function endDrag(e, cancelled) {
         grid[d.from.r][d.from.c] = tmp; // обмен, если ячейка занята
         selectedCell = null;
         paintCells(); updateSummary();
-        announce(`Модуль перенесён: ряд ${t.r + 1}, столбец ${t.c + 1}`);
+        announce(`Коврик перенесён: ряд ${t.r + 1}, столбец ${t.c + 1}`);
       }
     }
     return;
@@ -691,7 +730,7 @@ document.addEventListener('pointerdown', onPointerDown);
 
 function handleSwatchTap(colorId) {
   if (selectedCell && grid[selectedCell.r][selectedCell.c]) {
-    // перекрасить выбранный модуль
+    // перекрасить выбранный коврик
     placeColor(selectedCell.r, selectedCell.c, colorId);
     selectedCell = null;
     paintCells();
@@ -716,7 +755,7 @@ gridEl.addEventListener('click', e => {
   handleCellClick(+cell.dataset.r, +cell.dataset.c);
 });
 
-/* клавиатура: Enter/Space — как клик, Delete — убрать модуль */
+/* клавиатура: Enter/Space — как клик, Delete — убрать коврик */
 gridEl.addEventListener('keydown', e => {
   const cell = e.target.closest('.cell');
   if (!cell) return;
@@ -729,7 +768,7 @@ gridEl.addEventListener('keydown', e => {
     grid[r][c] = null;
     if (selectedCell && selectedCell.r === r && selectedCell.c === c) selectedCell = null;
     paintCells(); updateSummary();
-    announce('Модуль убран с поля');
+    announce('Коврик убран с поля');
   }
 });
 
@@ -778,13 +817,34 @@ async function exportPNG() {
     ctx.fillRect(0, 0, W, H);
 
     /* заголовок */
+    try {
+      await Promise.all([
+        document.fonts.load('700 44px Oswald'),
+        document.fonts.load('400 24px Oswald'),
+        document.fonts.load('500 26px Oswald'),
+        document.fonts.load('700 30px Oswald'),
+      ]);
+    } catch (e) { /* шрифт не критичен */ }
+
     ctx.fillStyle = '#4a3f34';
     ctx.textAlign = 'center';
-    ctx.font = '800 44px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('СОБЕРИ СВОЁ СОЧЕТАНИЕ', W / 2, 92);
-    ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '700 44px Oswald, "Segoe UI", sans-serif';
+    ctx.fillText('СОБЕРИ СВОЕ СОЧЕТАНИЕ', W / 2, 92);
+    ctx.font = '300 22px Oswald, "Segoe UI", sans-serif';
     ctx.fillStyle = '#8d7f6e';
     ctx.fillText(`Собрано в конструкторе ${CONFIG.brand}`, W / 2, 130);
+
+    /* логотип справа вверху */
+    const logoImg = await new Promise(res => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent($('#logoSvg').outerHTML);
+    });
+    if (logoImg) {
+      const lw = 160, lh = lw * 34 / 133;
+      ctx.drawImage(logoImg, W - margin - lw, 40, lw, lh);
+    }
 
     /* сетка */
     const gx = (W - gridW) / 2, gy = 170;
@@ -793,7 +853,7 @@ async function exportPNG() {
         const x = gx + c * (cell + gap), y = gy + r * (cell + gap);
         const id = grid[r][c];
         if (id && images[id]) {
-          // выложенные модули стыкуются вплотную, как в реальности
+          // выложенные коврики стыкуются вплотную, как в реальности
           ctx.drawImage(images[id], x, y, cell, cell);
         } else {
           ctx.fillStyle = '#fffdf8';
@@ -823,12 +883,12 @@ async function exportPNG() {
     if (total) {
       fabricLines.forEach(({ fabric, used }) => {
         let x = margin;
-        ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
+        ctx.font = '500 26px Oswald, "Segoe UI", sans-serif';
         ctx.fillStyle = '#4a3f34';
         const label = `${fabric.name}:`;
         ctx.fillText(label, x, y + 8);
         x += ctx.measureText(label).width + 18;
-        ctx.font = '400 26px "Segoe UI", system-ui, sans-serif';
+        ctx.font = '400 26px Oswald, "Segoe UI", sans-serif';
         used.forEach((col, i) => {
           const txt = `${col.name} ×${map[col.id]}`;
           const chip = 30;
@@ -853,22 +913,22 @@ async function exportPNG() {
         });
         y += lineH;
       });
-      ctx.font = '400 22px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '300 22px Oswald, "Segoe UI", sans-serif';
       ctx.fillStyle = '#8d7f6e';
-      ctx.fillText(`Всего: ${total} ${plural(total, 'модуль', 'модуля', 'модулей')} · поле ${fieldDimsText()} · модуль ${fmtCm(CONFIG.moduleSizeCm)}×${fmtCm(CONFIG.moduleSizeCm)} см`, margin, y + 6);
-      ctx.font = '700 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`Всего: ${total} ${plural(total, 'коврик', 'коврика', 'ковриков')} · поле ${fieldDimsText()} · коврик ${fmtCm(CONFIG.moduleSizeCm)}×${fmtCm(CONFIG.moduleSizeCm)} см`, margin, y + 6);
+      ctx.font = '700 30px Oswald, "Segoe UI", sans-serif';
       ctx.fillStyle = '#4a3f34';
-      ctx.fillText(`Итого: ${fmtPrice(totalPrice(map))}`, margin, y + 48);
+      ctx.fillText(`Сумма: ${fmtPrice(totalPrice(total))}`, margin, y + 52);
     } else {
-      ctx.font = '400 24px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '300 24px Oswald, "Segoe UI", sans-serif';
       ctx.fillStyle = '#8d7f6e';
-      ctx.fillText('Поле пустое — добавьте модули в конструкторе.', margin, y + 6);
+      ctx.fillText('Поле пустое — добавьте коврики в конструкторе.', margin, y + 6);
     }
 
     /* подвал */
     ctx.textAlign = 'center';
-    ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = '#b85c33';
+    ctx.font = '500 22px Oswald, "Segoe UI", sans-serif';
+    ctx.fillStyle = '#EA5300';
     ctx.fillText(CONFIG.catalogUrl.replace(/^https?:\/\//, ''), W / 2, H - 44);
 
     /* скачивание */
@@ -895,9 +955,10 @@ async function exportPNG() {
 $('#downloadBtn').addEventListener('click', exportPNG);
 
 /* ---------------- старт ---------------- */
+$('#paletteSub').textContent = `Один коврик: ${fmtPrice(CONFIG.pricePerModule)}`;
 renderPalette();
 renderPresets();
-rebuildGrid(6, 4);
+rebuildGrid(4, 3);
 </script>
 </body>
 </html>
