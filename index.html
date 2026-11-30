@@ -714,6 +714,9 @@ function onPointerMove(e) {
       return;
     }
     drag.active = true;
+    if (e.pointerType === 'touch' && drag.source?.setPointerCapture) {
+      try { drag.source.setPointerCapture(e.pointerId); } catch (_) {}
+    }
     const size = drag.type === 'move'
       ? drag.source.getBoundingClientRect().width
       : 72;
