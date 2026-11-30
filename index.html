@@ -45,6 +45,7 @@
     padding: 8px 10px; border-radius: 10px;
   }
   .back-link:hover { color: var(--ink); background: rgba(0,0,0,.04); }
+  .back-label { display: inline; }
   .brand { margin-left: auto; display: flex; align-items: center; }
   .brand svg { display: block; width: 141px; height: 33px; }
 
@@ -208,6 +209,8 @@
     .topbar { justify-content: space-between; gap: 8px; }
     .back-link { min-width: 0; padding: 7px 4px; gap: 5px; font-size: 13px; }
     .back-link svg { width: 16px; height: 16px; }
+    .back-label { font-size: 0; }
+    .back-label::after { content: 'В магазин'; font-size: 13px; }
     .brand { margin-left: 0; flex: 0 0 auto; }
     .brand svg { width: 118px; height: auto; }
 
@@ -221,6 +224,7 @@
       gap: 8px; margin-bottom: 12px; padding-right: 0;
     }
     .size-bar .lbl { grid-column: 1 / -1; font-size: 13px; }
+    .back-label { font-size: 0; }
     .stepper { width: 100%; height: 38px; min-width: 0; }
     .stepper .val { min-width: 0; flex: 1; font-size: 12px; white-space: nowrap; }
     .stepper button { width: 30px; height: 32px; }
@@ -237,7 +241,7 @@
     .field-actions { width: 100%; justify-content: space-between; gap: 8px; }
     .link-dl, .link-clear { font-size: 12px; }
 
-    .summary { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 12px; padding: 12px; }
+    .summary { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 12px; padding: 0; background: transparent; border: 0; box-shadow: none; }
     .counts { font-size: 14px; }
     .counts .total-head { font-size: 17px; }
     .cart { align-items: stretch; }
@@ -247,19 +251,20 @@
     /* Палитра остаётся доступной большим пальцем, но не перекрывает поле. */
     .palette-card {
       position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60;
-      max-height: 136px; overflow: hidden;
+      max-height: 164px; overflow: hidden;
       border-radius: 18px 18px 0 0; border-left: 0; border-right: 0; border-bottom: 0;
       box-shadow: 0 -6px 24px rgba(74, 63, 52, .18);
       padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
     }
     .palette-card h2, .price-line { display: none; }
+    .fabric-group + .fabric-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     #palette {
       display: flex; align-items: flex-start; gap: 16px; overflow-x: auto;
       overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
       padding: 0 2px 3px; scrollbar-width: thin;
     }
     .fabric-group { flex: 0 0 auto; }
-    .fabric-group + .fabric-group { margin-top: 0; }
+    .fabric-group + .fabric-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .fabric-group h3 { margin: 0 0 5px; font-size: 11px; }
     .swatches { display: flex; gap: 8px; }
     .swatch { width: 56px; flex: 0 0 56px; }
@@ -274,7 +279,7 @@
   <div class="topbar">
     <a class="back-link" id="backLink" href="#">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-      Назад в магазин
+      <span class="back-label">Назад в магазин</span>
     </a>
     <span class="brand" id="brandLogo">
       <svg id="logoSvg" viewBox="0 0 133 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ДОМИ">
@@ -384,6 +389,12 @@ FABRICS.forEach(f => f.colors.forEach(c => { COLORS[c.id] = { ...c, fabric: f.na
 const $ = sel => document.querySelector(sel);
 const gridEl = $('#grid'), paletteEl = $('#palette'), countsEl = $('#counts');
 const liveEl = $('#liveRegion');
+const backLabelEl = $('#backLink .back-label');
+function updateBackLabel() {
+  backLabelEl.textContent = window.matchMedia('(max-width: 900px)').matches ? 'В магазин' : 'Назад в магазин';
+}
+updateBackLabel();
+window.addEventListener('resize', updateBackLabel);
 
 let cols = 6, rows = 4;
 let grid = [];               // grid[r][c] = colorId | null
@@ -423,6 +434,14 @@ function fmtCm(v) {
 
 function fmtPrice(n) {
   return n.toLocaleString('ru-RU') + ' ₽';
+}
+
+function fmtMobilePrice(n) {
+  return `${Math.round(n)} руб.`;
+}
+
+function fmtUiPrice(n) {
+  return window.matchMedia('(max-width: 900px)').matches ? fmtMobilePrice(n) : fmtPrice(n);
 }
 
 function totalPrice(count) {
@@ -560,7 +579,7 @@ function updateSummary() {
       countsEl.appendChild(line);
     });
   }
-  $('#cartSum').textContent = `Сумма: ${fmtPrice(totalPrice(total))}`;
+  $('#cartSum').textContent = `Сумма: ${window.matchMedia('(max-width: 900px)').matches ? fmtMobilePrice(totalPrice(total)) : fmtPrice(totalPrice(total))}`;
   $('#catalogLink').toggleAttribute('disabled', total === 0);
   document.querySelectorAll('.presets button').forEach(b => {
     const [pc, pr] = b.dataset.preset.split('x').map(Number);
@@ -623,8 +642,18 @@ function handleCellClick(r, c) {
   } else if (selectedSwatch) {
     placeColor(r, c, selectedSwatch);
   } else if (selectedCell) {
-    selectedCell = null;
-    paintCells();
+    const movedId = grid[selectedCell.r][selectedCell.c];
+    if (movedId) {
+      grid[r][c] = movedId;
+      grid[selectedCell.r][selectedCell.c] = null;
+      const from = selectedCell;
+      selectedCell = { r, c };
+      paintCells(); updateSummary();
+      announce(`Коврик перемещён: ряд ${r + 1}, столбец ${c + 1}`);
+    } else {
+      selectedCell = null;
+      paintCells();
+    }
   }
 }
 
