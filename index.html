@@ -750,12 +750,10 @@ function endDrag(e, cancelled) {
 
   if (cancelled) return;
 
-  // действие обработано здесь — следующий за pointer событием click глушим,
-  // чтобы не сработало дважды (на устройствах, где click после tap приходит)
-  suppressClick = true;
-  setTimeout(() => { suppressClick = false; }, 0);
-
   if (d.active) {
+    // Только настоящий drag обрабатывается на pointerup.
+    // Обычный тап оставляем click-обработчику, чтобы он сработал ровно один раз.
+    suppressClick = true;
     // перетаскивание: ищем ячейку под курсором
     const t = dragTargetCell(e.clientX, e.clientY);
     if (t) {
@@ -773,10 +771,9 @@ function endDrag(e, cancelled) {
     return;
   }
 
-  // тап/клик без перетаскивания
-  if (d.type === 'new') handleSwatchTap(d.colorId);
-  else if (d.type === 'move') handleCellClick(d.from.r, d.from.c);
-  else if (d.type === 'cell') handleCellClick(d.cell.r, d.cell.c);
+  // Для pointer tap ничего не делаем: действие выполнит click-обработчик.
+  // Это предотвращает двойной выбор и конфликт с выделением на touch.
+  return;
 }
 
 function onPointerUp(e) {
